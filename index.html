@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Student Daily Routine</title>
+   <style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+       }
+
+       body {
+           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           min-height: 100vh;
+           padding: 20px;
+       }
+
+       .container {
+           max-width: 600px;
+           margin: 0 auto;
+           background: white;
+           border-radius: 20px;
+           box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+           overflow: hidden;
+       }
+
+       .header {
+           background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+           color: white;
+           padding: 30px;
+           text-align: center;
+       }
+
+       .header h1 {
+           font-size: 2rem;
+           margin-bottom: 10px;
+       }
+
+       .current-time {
+           font-size: 1.2rem;
+           opacity: 0.9;
+       }
+
+       .progress-bar {
+           height: 8px;
+           background: #e0e0e0;
+           position: relative;
+       }
+
+       .progress-fill {
+           height: 100%;
+           background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+           transition: width 0.5s ease;
+       }
+
+       .routine-list {
+           padding: 20px;
+       }
+
+       .routine-item {
+           display: flex;
+           align-items: center;
+           padding: 20px;
+           margin-bottom: 15px;
+           border-radius: 15px;
+           transition: all 0.3s ease;
+           cursor: pointer;
+           border-left: 5px solid transparent;
+       }
+
+       .routine-item:hover {
+           transform: translateX(5px);
+           box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+       }
+
+       .routine-item.active {
+           background: linear-gradient(90deg, #ffeaa7 0%, #fab1a0 100%);
+           border-left-color: #e17055;
+           animation: pulse 2s infinite;
+       }
+
+       .routine-item.completed {
+           background: #d4edda;
+           opacity: 0.7;
+       }
+
+       .routine-item.completed .routine-text {
+           text-decoration: line-through;
+       }
+
+       @keyframes pulse {
+           0%, 100% { box-shadow: 0 0 0 0 rgba(225, 112, 85, 0.4); }
+           50% { box-shadow: 0 0 0 10px rgba(225, 112, 85, 0); }
+       }
+
+       .routine-time {
+           font-size: 2.5rem;
+           margin-right: 20px;
+           min-width: 60px;
+           text-align: center;
+       }
+
+       .routine-content {
+           flex: 1;
+       }
+
+       .routine-title {
+           font-size: 1.1rem;
+           font-weight: 600;
+           color: #2d3436;
+           margin-bottom: 5px;
+       }
+
+       .routine-desc {
+           font-size: 0.9rem;
+           color: #636e72;
+       }
+
+       .status-badge {
+           padding: 8px 16px;
+           border-radius: 20px;
+           font-size: 0.85rem;
+           font-weight: 600;
+           text-transform: uppercase;
+       }
+
+       .status-upcoming {
+           background: #dfe6e9;
+           color: #636e72;
+       }
+
+       .status-now {
+           background: #e17055;
+           color: white;
+       }
+
+       .status-done {
+           background: #00b894;
+           color: white;
+       }
+
+       .tip-box {
+           margin: 20px;
+           padding: 20px;
+           background: linear-gradient(90deg, #a29bfe 0%, #6c5ce7 100%);
+           color: white;
+           border-radius: 15px;
+           text-align: center;
+       }
+
+       .tip-box h3 {
+           margin-bottom: 10px;
+           font-size: 1.1rem;
+       }
+
+       .controls {
+           display: flex;
+           gap: 10px;
+           padding: 20px;
+           background: #f8f9fa;
+       }
+
+       .btn {
+           flex: 1;
+           padding: 15px;
+           border: none;
+           border-radius: 10px;
+           font-size: 1rem;
+           cursor: pointer;
+           transition: all 0.3s ease;
+       }
+
+       .btn-primary {
+           background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+           color: white;
+       }
+
+       .btn-secondary {
+           background: white;
+           color: #636e72;
+           border: 2px solid #dfe6e9;
+       }
+
+       .btn:hover {
+           transform: scale(1.05);
+       }
+
+       @media (max-width: 480px) {
+           .header h1 {
+               font-size: 1.5rem;
+           }
+           
+           .routine-time {
+               font-size: 2rem;
+               min-width: 50px;
+               margin-right: 15px;
+           }
+       }
+   </style>
+</head>
+<body>
+   <div class="container">
+       <div class="header">
+           <h1>📚 Student Daily Routine</h1>
+           <p class="current-time" id="currentTime">--:--</p>
+       </div>
+       
+       <div class="progress-bar">
+           <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+       </div>
+
+       <div class="tip-box">
+           <h3>💡 Today's Tip</h3>
+           <p id="dailyTip">Study in 25-minute intervals with 5-minute breaks for better focus!</p>
+       </div>
+
+       <div class="routine-list" id="routineList">
+           <!-- Routine items will be generated by JavaScript -->
+       </div>
+
+       <div class="controls">
+           <button class="btn btn-secondary" onclick="resetDay()">🔄 Reset Day</button>
+           <button class="btn btn-primary" onclick="markCurrentDone()">✓ Complete Current</button>
+       </div>
+   </div>
+
+   <script>
+       const routines = [
+           { time: '06:00', icon: '🌅', title: 'Wake Up', desc: 'Start your day early & fresh!' },
+           { time: '06:15', icon: '🧘', title: 'Morning Exercise', desc: 'Stretch, jog, or yoga for 30 mins' },
+           { time: '06:45', icon: '🚿', title: 'Fresh Up', desc: 'Shower and get ready for the day' },
+           { time: '07:15', icon: '🍳', title: 'Healthy Breakfast', desc: 'Eat a nutritious meal to fuel up' },
+           { time: '07:45', icon: '📖', title: 'Study Session 1', desc: 'Focus on difficult subjects' },
+           { time: '09:30', icon: '☕', title: 'Short Break', desc: 'Rest your eyes, have a snack' },
+           { time: '09:45', icon: '✍️', title: 'Study Session 2', desc: 'Practice problems & revision' },
+           { time: '12:00', icon: '🍽️', title: 'Lunch Time', desc: 'Healthy meal + short rest' },
+           { time: '13:00', icon: '😴', title: 'Power Nap', desc: '20-30 minutes to recharge' },
+           { time: '13:30', icon: '📝', title: 'Assignments & Projects', desc: 'Complete pending tasks' },
+           { time: '15:30', icon: '🎨', title: 'Hobby Time', desc: 'Music, art, sports, or any hobby' },
+           { time: '17:00', icon: '📚', title: 'Evening Study', desc: 'Review what you learned today' },
+           { time: '18:30', icon: '🌇', title: 'Evening Walk', desc: 'Get some fresh air outside' },
+           { time: '19:00', icon: '🍲', title: 'Dinner', desc: 'Light and healthy dinner' },
+           { time: '20:00', icon: '📺', title: 'Relaxation Time', desc: 'Watch TV, read, or socialize' },
+           { time: '21:30', icon: '📖', title: 'Quick Revision', desc: '15-minute recap of the day' },
+           { time: '22:00', icon: '📱', title: 'Plan Tomorrow', desc: 'Set goals for next day' },
+           { time: '22:30', icon: '😴', title: 'Sleep', desc: 'Get 7-8 hours of good sleep' }
+       ];
+
+       const tips = [
+           "Study in 25-minute intervals with 5-minute breaks for better focus!",
+           "Drink at least 8 glasses of water throughout the day!",
+           "Change your study location to boost memory retention!",
+           "Teach what you learn to someone else to understand better!",
+           "Use colorful notes - colors help with memory!",
+           "Start with the hardest task when your energy is highest!"
+       ];
+
+       let completedTasks = new Set();
+
+       function formatTime(date) {
+           return date.toTimeString().slice(0, 5);
+       }
+
+       function updateTime() {
+           const now = new Date();
+           document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', {
+               hour: '2-digit',
+               minute: '2-digit',
+               second: '2-digit'
+           });
+           updateRoutineStatus();
+       }
+
+       function timeToMinutes(timeStr) {
+           const [hours, minutes] = timeStr.split(':').map(Number);
+           return hours * 60 + minutes;
+       }
+
+       function getStatus(routine, currentMinutes) {
+           const routineMinutes = timeToMinutes(routine.time);
+           const nextRoutine = routines[routines.indexOf(routine) + 1];
+           const endMinutes = nextRoutine ? timeToMinutes(nextRoutine.time) : timeToMinutes('23:59');
+           
+           if (completedTasks.has(routine.time)) return 'completed';
+           if (currentMinutes >= routineMinutes && currentMinutes < endMinutes) return 'active';
+           if (currentMinutes < routineMinutes) return 'upcoming';
+           return 'overdue';
+       }
+
+       function updateRoutineStatus() {
+           const currentMinutes = timeToMinutes(formatTime(new Date()));
+           const list = document.getElementById('routineList');
+           list.innerHTML = '';
+           
+           let completedCount = 0;
+
+           routines.forEach((routine, index) => {
+               const status = getStatus(routine, currentMinutes);
+               if (status === 'completed') completedCount++;
+
+               const item = document.createElement('div');
+               item.className = `routine-item ${status === 'active' ? 'active' : ''} ${status === 'completed' ? 'completed' : ''}`;
+               item.onclick = () => toggleComplete(routine.time);
+
+               const statusClass = status === 'active' ? 'status-now' : 
+                                  status === 'completed' ? 'status-done' : 'status-upcoming';
+               const statusText = status === 'active' ? 'NOW' : 
+                                 status === 'completed' ? 'DONE' : 'UPCOMING';
+
+               item.innerHTML = `
+                   <div class="routine-time">${routine.icon}</div>
+                   <div class="routine-content">
+                       <div class="routine-text">
+                           <div class="routine-title">${routine.time} - ${routine.title}</div>
+                           <div class="routine-desc">${routine.desc}</div>
+                       </div>
+                   </div>
+                   <span class="status-badge ${statusClass}">${statusText}</span>
+               `;
+
+               list.appendChild(item);
+           });
+
+           const progress = (completedCount / routines.length) * 100;
+           document.getElementById('progressBar').style.width = `${progress}%`;
+       }
+
+       function toggleComplete(time) {
+           if (completedTasks.has(time)) {
+               completedTasks.delete(time);
+           } else {
+               completedTasks.add(time);
+           }
+           updateRoutineStatus();
+       }
+
+       function markCurrentDone() {
+           const currentMinutes = timeToMinutes(formatTime(new Date()));
+           for (let routine of routines) {
+               const status = getStatus(routine, currentMinutes);
+               if (status === 'active') {
+                   completedTasks.add(routine.time);
+                   updateRoutineStatus();
+                   break;
+               }
+           }
+       }
+
+       function resetDay() {
+           completedTasks.clear();
+           updateRoutineStatus();
+       }
+
+       // Set random tip
+       document.getElementById('dailyTip').textContent = tips[Math.floor(Math.random() * tips.length)];
+
+       // Initialize
+       setInterval(updateTime, 1000);
+       updateTime();
+   </script>
+</body>
+</html>
